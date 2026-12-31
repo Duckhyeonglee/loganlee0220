@@ -281,6 +281,14 @@ function piInit() {
   return piInitPromise;
 }
 
+function withTimeout(promise, ms, message) {
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error(message)), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+}
+
 function isProbablyPiBrowser() {
   try {
     const ua = navigator.userAgent || "";
@@ -291,7 +299,7 @@ function isProbablyPiBrowser() {
   return false;
 }
 
-async function piLogin() {
+async function piLogin(timeoutMs) {
   if (piBusy) return;
   piBusy = true;
   const btn = document.getElementById("pi-login-btn");
@@ -299,7 +307,12 @@ async function piLogin() {
   setPiStatus("Pi 계정으로 로그인 중…", "");
   try {
     await piInit();
-    const auth = await Pi.authenticate(["username"], onIncompletePaymentFound);
+    // Pi Browser 밖에서는 SDK가 응답 없이 기다릴 수 있어 제한 시간을 둔다.
+    const auth = await withTimeout(
+      Pi.authenticate(["username"], onIncompletePaymentFound),
+      timeoutMs || 120000,
+      "PI_BROWSER_REQUIRED"
+    );
     // Pi.authenticate가 돌려준 accessToken만 사용하고, 옆의 uid/username은 무시한다.
     const accessToken = auth && auth.accessToken;
     if (!accessToken) throw new Error("Pi 인증 응답에 accessToken이 없습니다");
@@ -321,7 +334,11 @@ async function piLogin() {
     renderPiButton();
   } catch (err) {
     console.warn("Pi login failed:", err);
-    setPiStatus("Pi 로그인을 완료하지 못했어요. Pi Browser에서 다시 시도해 주세요." + (err && err.message ? " (" + err.message + ")" : ""), "error");
+    if (err && err.message === "PI_BROWSER_REQUIRED") {
+      setPiStatus("Pi 로그인은 Pi Browser에서만 돼요. Pi Browser에서 이 주소를 열면 자동으로 로그인됩니다.", "error");
+    } else {
+      setPiStatus("Pi 로그인을 완료하지 못했어요. Pi Browser에서 다시 시도해 주세요." + (err && err.message ? " (" + err.message + ")" : ""), "error");
+    }
   } finally {
     piBusy = false;
     if (btn) btn.disabled = false;
@@ -337,7 +354,7 @@ function piLogout() {
 
 document.getElementById("pi-login-btn").addEventListener("click", () => {
   if (piUsername) piLogout();
-  else piLogin();
+  else piLogin(isProbablyPiBrowser() ? 120000 : 12000);
 });
 
 (async function piBoot() {
@@ -345,7 +362,7 @@ document.getElementById("pi-login-btn").addEventListener("click", () => {
     await piInit();
     if (isProbablyPiBrowser()) {
       // Pi Browser 안에서는 앱 로드 시 자동으로 로그인을 시도한다.
-      await piLogin();
+      await piLogin(120000);
     } else {
       setPiStatus("Pi Browser에서 열면 Pi 계정으로 자동 로그인되고, 일반 브라우저에서는 ‘Pi로 로그인’ 버튼을 눌러 주세요.", "");
     }
