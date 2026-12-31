@@ -3,13 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; img-src 'self' https: data:;">
 <title>Logan Lee 음악 라운지</title>
-<!-- Pi Network SDK (Pi App Studio Convert App 등록 후 안내에 따라 주석 해제)
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script>
-  // Pi.init({ version: "2.0", sandbox: false });
-</script>
--->
 <style>
   :root {
     --bg: #14110f;
@@ -37,8 +33,47 @@
     border: 1px solid var(--line);
     margin-bottom: 16px;
   }
+  .header-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
   header h1 { margin: 0; font-size: 22px; }
   header p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+  .pi-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 159, 67, 0.55);
+    background: rgba(255, 159, 67, 0.14);
+    color: #ffc587;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pi-btn:active { transform: scale(0.97); }
+  .pi-btn:disabled { opacity: 0.6; cursor: default; }
+  .pi-btn.logged-in {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+  }
+  .pi-mark { font-size: 15px; font-weight: 800; line-height: 1; }
+  .pi-status {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+    min-height: 1em;
+  }
+  .pi-status.ok { color: #9be29b; }
+  .pi-status.error { color: #ff9b8a; }
   .player-box {
     position: relative;
     width: 100%;
@@ -118,8 +153,16 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>🔥 Logan Lee 음악 라운지</h1>
-    <p>불멍·수면·감성 노래 7곡 (@dhlee233)</p>
+    <div class="header-top">
+      <div>
+        <h1>🔥 Logan Lee 음악 라운지</h1>
+        <p>불멍·수면·감성 노래 7곡 (@dhlee233)</p>
+      </div>
+      <button id="pi-login-btn" class="pi-btn" type="button" aria-label="Pi로 로그인">
+        <span class="pi-mark" aria-hidden="true">π</span><span id="pi-login-label">Pi로 로그인</span>
+      </button>
+    </div>
+    <div class="pi-status" id="pi-status" role="status" aria-live="polite"></div>
   </header>
 
   <div class="player-box">
@@ -184,6 +227,134 @@ function render() {
   }
 }
 render();
+</script>
+
+<script>
+/* Pi Network 사용자 인증 (정적 프론트엔드 · GitHub Pages)
+   STEP 1: Pi.init({ version: "2.0" }) → Pi.authenticate(["username"], onIncompletePaymentFound)
+   STEP 2: 받은 accessToken을 App Studio 로그인 엔드포인트에서 교환.
+           sessionToken은 메모리 변수에만 보관하고, 화면에는 App Studio가 검증해 돌려준 user.username만 표시한다. */
+const PI_APP_STUDIO_LOGIN_URL = "https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com/pi/auth/v1/login";
+
+let piSessionToken = null;   // 메모리에만 보관 (localStorage/sessionStorage 저장 금지)
+let piUsername = null;       // App Studio 응답의 user.username만 사용
+let piInitPromise = null;
+let piBusy = false;
+
+function onIncompletePaymentFound(payment) {
+  // 결제 기능이 없는 음악 플레이어라 미완료 결제는 기록만 남긴다.
+  console.warn("Pi incomplete payment found:", payment);
+}
+
+function setPiStatus(text, kind) {
+  const el = document.getElementById("pi-status");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "pi-status" + (kind ? " " + kind : "");
+}
+
+function renderPiButton() {
+  const btn = document.getElementById("pi-login-btn");
+  const label = document.getElementById("pi-login-label");
+  if (!btn || !label) return;
+  if (piUsername) {
+    btn.classList.add("logged-in");
+    label.textContent = "@" + piUsername;
+    btn.setAttribute("aria-label", "@" + piUsername + " (Pi 로그아웃)");
+    btn.title = "눌러서 로그아웃";
+  } else {
+    btn.classList.remove("logged-in");
+    label.textContent = "Pi로 로그인";
+    btn.setAttribute("aria-label", "Pi로 로그인");
+    btn.title = "";
+  }
+}
+
+function piInit() {
+  if (!piInitPromise) {
+    piInitPromise = (async () => {
+      if (!window.Pi) throw new Error("Pi SDK를 불러오지 못했습니다");
+      await Pi.init({ version: "2.0" });
+    })();
+    piInitPromise.catch(() => { piInitPromise = null; });
+  }
+  return piInitPromise;
+}
+
+function isProbablyPiBrowser() {
+  try {
+    const ua = navigator.userAgent || "";
+    if (/PiBrowser|minepi|PiApp|Pi Network/i.test(ua)) return true;
+    const ref = document.referrer || "";
+    if (/minepi\.com|pinet\.com/i.test(ref)) return true;
+  } catch (e) {}
+  return false;
+}
+
+async function piLogin() {
+  if (piBusy) return;
+  piBusy = true;
+  const btn = document.getElementById("pi-login-btn");
+  if (btn) btn.disabled = true;
+  setPiStatus("Pi 계정으로 로그인 중…", "");
+  try {
+    await piInit();
+    const auth = await Pi.authenticate(["username"], onIncompletePaymentFound);
+    // Pi.authenticate가 돌려준 accessToken만 사용하고, 옆의 uid/username은 무시한다.
+    const accessToken = auth && auth.accessToken;
+    if (!accessToken) throw new Error("Pi 인증 응답에 accessToken이 없습니다");
+
+    // STEP 2: App Studio에서 accessToken 검증·교환
+    const res = await fetch(PI_APP_STUDIO_LOGIN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accessToken })
+    });
+    if (!res.ok) throw new Error("App Studio 로그인 실패 (HTTP " + res.status + ")");
+    const data = await res.json();
+    if (!data || !data.sessionToken || !data.user || !data.user.username) {
+      throw new Error("App Studio 응답 형식이 올바르지 않습니다");
+    }
+    piSessionToken = data.sessionToken;  // 메모리에만 보관
+    piUsername = data.user.username;     // App Studio가 검증해 돌려준 username만 표시
+    setPiStatus("Pi 계정으로 로그인됐어요.", "ok");
+    renderPiButton();
+  } catch (err) {
+    console.warn("Pi login failed:", err);
+    setPiStatus("Pi 로그인을 완료하지 못했어요. Pi Browser에서 다시 시도해 주세요." + (err && err.message ? " (" + err.message + ")" : ""), "error");
+  } finally {
+    piBusy = false;
+    if (btn) btn.disabled = false;
+  }
+}
+
+function piLogout() {
+  piSessionToken = null;
+  piUsername = null;
+  setPiStatus("로그아웃했어요.", "");
+  renderPiButton();
+}
+
+document.getElementById("pi-login-btn").addEventListener("click", () => {
+  if (piUsername) piLogout();
+  else piLogin();
+});
+
+(async function piBoot() {
+  try {
+    await piInit();
+    if (isProbablyPiBrowser()) {
+      // Pi Browser 안에서는 앱 로드 시 자동으로 로그인을 시도한다.
+      await piLogin();
+    } else {
+      setPiStatus("Pi Browser에서 열면 Pi 계정으로 자동 로그인되고, 일반 브라우저에서는 ‘Pi로 로그인’ 버튼을 눌러 주세요.", "");
+    }
+  } catch (err) {
+    // Pi SDK가 없거나 초기화에 실패해도 유튜브 플레이어는 그대로 동작한다.
+    console.warn("Pi SDK init skipped:", err);
+    setPiStatus("Pi SDK를 사용할 수 없어요. 음악 재생은 그대로 이용할 수 있어요.", "");
+  }
+})();
 </script>
 </body>
 </html>
