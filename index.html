@@ -164,6 +164,146 @@
     font-weight: 600;
     font-size: 14px;
   }
+  .support-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 18px;
+  }
+  .support-card {
+    padding: 18px;
+    border-radius: 16px;
+    background: linear-gradient(155deg, rgba(255, 159, 67, 0.14), rgba(255, 159, 67, 0) 55%), var(--surface);
+    border: 1px solid rgba(255, 159, 67, 0.38);
+  }
+  .support-card h2 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .support-desc {
+    margin: 8px 0 14px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .tip-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tip-btn {
+    flex: 1 1 90px;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .tip-btn:active { transform: scale(0.97); }
+  .tip-note {
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    min-height: 1em;
+  }
+  .tip-note.info { color: #ffc587; }
+  .tip-note.error { color: #ff9b8a; }
+  .song-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .song-field label {
+    display: block;
+    margin-bottom: 5px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .song-field input,
+  .song-field select,
+  .song-field textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .song-field input,
+  .song-field select { min-height: 44px; }
+  .song-field textarea { min-height: 88px; resize: vertical; line-height: 1.5; }
+  .song-field input::placeholder,
+  .song-field textarea::placeholder { color: #8d7f70; }
+  .apply-btn {
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 159, 67, 0.55);
+    background: rgba(255, 159, 67, 0.16);
+    color: #ffc587;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .apply-btn:active { transform: scale(0.97); }
+  .song-note {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+    min-height: 1em;
+  }
+  .song-note.error { color: #ff9b8a; }
+  .song-preview {
+    display: none;
+    margin-top: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px dashed rgba(255, 159, 67, 0.45);
+  }
+  .song-preview.show { display: block; }
+  .song-preview-title {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffc587;
+  }
+  .song-preview-body {
+    margin: 0;
+    font-family: inherit;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .song-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+  .copy-btn {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 159, 67, 0.55);
+    background: rgba(255, 159, 67, 0.14);
+    color: #ffc587;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .copy-btn:active { transform: scale(0.97); }
 </style>
 </head>
 <body>
@@ -197,6 +337,53 @@
   </div>
 
   <div class="tracks" id="tracks"></div>
+
+  <div class="support-stack">
+    <section class="support-card" aria-labelledby="tip-title">
+      <h2 id="tip-title">☕ Logan Lee 응원하기 (Pi 팁)</h2>
+      <p class="support-desc">따뜻한 노래가 마음에 들었다면 작은 Pi로 응원해 주세요. Logan Lee의 다음 노래에 큰 힘이 됩니다.</p>
+      <div class="tip-buttons">
+        <button class="tip-btn" type="button" data-tip-amount="0.1" aria-label="0.1 Pi로 응원하기">0.1 Pi</button>
+        <button class="tip-btn" type="button" data-tip-amount="0.5" aria-label="0.5 Pi로 응원하기">0.5 Pi</button>
+        <button class="tip-btn" type="button" data-tip-amount="1" aria-label="1 Pi로 응원하기">1 Pi</button>
+      </div>
+      <div class="tip-note" id="tip-note" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="support-card" aria-labelledby="song-title">
+      <h2 id="song-title">🎵 나만의 맞춤 노래 제작 신청</h2>
+      <p class="support-desc">생일·기념일·사랑하는 사람에게 전할 사연을 보내 주시면 Logan Lee가 맞춤 노래를 만들어 유튜브 &amp; 라운지에 올려 드려요. (예정: 3 Pi)</p>
+      <div class="song-form">
+        <div class="song-field">
+          <label for="song-recipient">받는 분 / 관계</label>
+          <input id="song-recipient" type="text" maxlength="60" placeholder="예: 아내, 어머니, 친구 지민">
+        </div>
+        <div class="song-field">
+          <label for="song-occasion">기념일 · 분위기</label>
+          <select id="song-occasion">
+            <option value="생일">생일</option>
+            <option value="기념일">기념일</option>
+            <option value="감사·위로">감사·위로</option>
+            <option value="사랑 고백">사랑 고백</option>
+          </select>
+        </div>
+        <div class="song-field">
+          <label for="song-story">짧은 사연</label>
+          <textarea id="song-story" maxlength="500" placeholder="어떤 마음을 담고 싶으신가요? 함께 나눈 추억이나 전하고 싶은 말을 적어 주세요."></textarea>
+        </div>
+        <button class="apply-btn" id="song-apply-btn" type="button">신청 준비하기</button>
+      </div>
+      <div class="song-note" id="song-note" role="status" aria-live="polite"></div>
+      <div class="song-preview" id="song-preview">
+        <h3 class="song-preview-title">📝 신청 내용 미리보기 (아직 접수 전이에요)</h3>
+        <pre class="song-preview-body" id="song-preview-body"></pre>
+        <div class="song-actions">
+          <button class="copy-btn" id="song-copy-btn" type="button">요약 복사하기</button>
+        </div>
+        <p class="song-note">결제 지갑 연동이 끝나면 Pi 결제로 바로 접수됩니다!</p>
+      </div>
+    </section>
+  </div>
 
   <a class="yt-link" href="https://www.youtube.com/@dhlee233" target="_blank" rel="noopener">유튜브 채널 바로가기</a>
 </div>
@@ -459,6 +646,163 @@ document.getElementById("pi-login-btn").addEventListener("click", () => {
     console.warn("visitor counter skipped:", err);
   });
 })();
+</script>
+
+<script>
+/* Pi 응원 팁 · 맞춤 노래 제작 신청 (정적 프론트엔드)
+   - App Studio의 'Integrate Pi Payments'(결제 지갑 연동·서버 승인 프롬프트)가 아직 완료되지 않아
+     PI_PAYMENTS_ENABLED = false 로 두고, 실제 결제·접수 없이 안내 문구만 정직하게 보여 준다.
+   - 지갑 연동 프롬프트를 받으면 PI_PAYMENTS_ENABLED를 true로 바꾸고
+     handleTipPayment(amount) 안의 Pi.createPayment 승인/완료 콜백을 채우면 된다. */
+const PI_PAYMENTS_ENABLED = false;
+const PI_TIP_NOT_READY_MESSAGE = "Pi 결제 지갑 연동 준비 중이에요. 곧 버튼 한 번으로 바로 응원하실 수 있습니다!";
+
+function setTipNote(text, kind) {
+  const el = document.getElementById("tip-note");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "tip-note" + (kind ? " " + kind : "");
+}
+
+async function handleTipPayment(amount) {
+  // amount: Pi 단위 숫자 (0.1 / 0.5 / 1)
+  if (!PI_PAYMENTS_ENABLED) {
+    setTipNote(PI_TIP_NOT_READY_MESSAGE, "info");
+    return;
+  }
+  // 결제가 활성화된 뒤: Pi.createPayment + 서버 승인/완료 콜백을 연결한다.
+  try {
+    await piInit();
+    if (!window.Pi || typeof Pi.createPayment !== "function") {
+      throw new Error("Pi 결제 기능을 사용할 수 없습니다");
+    }
+    const payment = await Pi.createPayment(
+      {
+        amount: Number(amount),
+        memo: "Logan Lee 음악 라운지 응원 팁 (" + amount + " Pi)",
+        metadata: { kind: "tip", amount: Number(amount) }
+      },
+      {
+        onReadyForServerApproval: async function (paymentId) {
+          setTipNote("결제 승인을 확인하고 있어요…", "info");
+          // TODO: App Studio 승인 프롬프트의 서버 엔드포인트로 paymentId를 보내 승인한다.
+          throw new Error("결제 승인 서버가 아직 연결되지 않았습니다: " + paymentId);
+        },
+        onReadyForServerCompletion: async function (paymentId) {
+          // TODO: 서버에서 결제를 완료(complete) 처리한다.
+          console.warn("Pi payment ready for server completion:", paymentId);
+        },
+        onCancel: function () {
+          setTipNote("결제를 취소했어요.", "");
+        },
+        onError: function (error) {
+          console.warn("Pi payment error:", error);
+          setTipNote("결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.", "error");
+        }
+      }
+    );
+    if (payment) {
+      setTipNote("결제가 완료됐어요. 응원해 주셔서 감사합니다!", "info");
+    }
+  } catch (err) {
+    console.warn("Pi tip payment failed:", err);
+    setTipNote("결제를 완료하지 못했어요. 잠시 후 다시 시도해 주세요.", "error");
+  }
+}
+
+document.querySelectorAll(".tip-btn").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    handleTipPayment(btn.getAttribute("data-tip-amount"));
+  });
+});
+
+/* 맞춤 노래 제작 신청: 아직 서버 접수·결제 전이므로 입력 내용을 요약해 미리보기만 보여 준다. */
+function setSongNote(text, kind) {
+  const el = document.getElementById("song-note");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "song-note" + (kind ? " " + kind : "");
+}
+
+function buildSongRequestText(recipient, occasion, story) {
+  return [
+    "🎵 Logan Lee 맞춤 노래 제작 신청 (미리보기 · 아직 접수 전)",
+    "",
+    "· 받는 분 / 관계: " + recipient,
+    "· 기념일 · 분위기: " + occasion,
+    "· 사연: " + story,
+    "· 희망 가격: 3 Pi (예정)"
+  ].join("\n");
+}
+
+let lastSongRequestText = "";
+
+function prepareSongRequest() {
+  const recipientEl = document.getElementById("song-recipient");
+  const occasionEl = document.getElementById("song-occasion");
+  const storyEl = document.getElementById("song-story");
+  const previewEl = document.getElementById("song-preview");
+  const bodyEl = document.getElementById("song-preview-body");
+  if (!recipientEl || !occasionEl || !storyEl || !previewEl || !bodyEl) return;
+
+  const recipient = recipientEl.value.trim();
+  const occasion = occasionEl.value;
+  const story = storyEl.value.trim();
+  if (!recipient) {
+    previewEl.classList.remove("show");
+    setSongNote("받는 분 / 관계를 먼저 적어 주세요.", "error");
+    recipientEl.focus();
+    return;
+  }
+  if (!story) {
+    previewEl.classList.remove("show");
+    setSongNote("담고 싶은 사연을 짧게라도 적어 주세요.", "error");
+    storyEl.focus();
+    return;
+  }
+  lastSongRequestText = buildSongRequestText(recipient, occasion, story);
+  bodyEl.textContent = lastSongRequestText;
+  previewEl.classList.add("show");
+  setSongNote("", "");
+  const copyBtn = document.getElementById("song-copy-btn");
+  if (copyBtn) copyBtn.textContent = "요약 복사하기";
+}
+
+async function copySongRequest() {
+  const copyBtn = document.getElementById("song-copy-btn");
+  if (!lastSongRequestText) return;
+  let copied = false;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(lastSongRequestText);
+      copied = true;
+    }
+  } catch (e) {}
+  if (!copied) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = lastSongRequestText;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      copied = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch (e) {}
+  }
+  if (copyBtn) {
+    copyBtn.textContent = copied ? "복사했어요!" : "복사가 안 되면 길게 눌러 복사해 주세요";
+    if (copied) {
+      setTimeout(function () { copyBtn.textContent = "요약 복사하기"; }, 2000);
+    }
+  }
+}
+
+const songApplyBtn = document.getElementById("song-apply-btn");
+if (songApplyBtn) songApplyBtn.addEventListener("click", prepareSongRequest);
+const songCopyBtn = document.getElementById("song-copy-btn");
+if (songCopyBtn) songCopyBtn.addEventListener("click", copySongRequest);
 </script>
 </body>
 </html>
