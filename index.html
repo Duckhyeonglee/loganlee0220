@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logan Lee 음악 라운지</title>
+<!-- Pi Network SDK (Pi App Studio Convert App 등록 후 안내에 따라 주석 해제)
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+<script>
+  // Pi.init({ version: "2.0", sandbox: false });
+</script>
+-->
+<style>
+  :root {
+    --bg: #14110f;
+    --surface: #1f1916;
+    --surface-2: #28201b;
+    --line: rgba(255, 224, 185, 0.14);
+    --text: #f6efe6;
+    --muted: #b8aa99;
+    --accent: #ff9f43;
+    --accent-text: #1b120b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    padding-bottom: 40px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 16px; }
+  header {
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: radial-gradient(circle at 85% 20%, rgba(255, 140, 50, 0.25), transparent 50%), #1f1916;
+    border: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+  header h1 { margin: 0; font-size: 22px; }
+  header p { margin: 6px 0 0; font-size: 14px; color: var(--muted); }
+  .player-box {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid var(--line);
+    margin-bottom: 10px;
+  }
+  .player-box iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .now-playing {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    margin-bottom: 16px;
+  }
+  .now-title { font-size: 15px; font-weight: 600; }
+  .now-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tracks { display: flex; flex-direction: column; gap: 8px; }
+  .track {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    cursor: pointer;
+    width: 100%;
+    text-align: left;
+    color: var(--text);
+  }
+  .track.active {
+    background: #2b1f16;
+    border-color: rgba(255, 159, 67, 0.55);
+  }
+  .track-num { width: 26px; font-family: monospace; color: var(--muted); font-size: 13px; }
+  .track-info { flex: 1; min-width: 0; }
+  .track-name { font-size: 14px; font-weight: 600; }
+  .track-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .like-btn {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 16px;
+    cursor: pointer;
+  }
+  .like-btn.liked { color: var(--accent); border-color: var(--accent); }
+  .yt-link {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-text);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>🔥 Logan Lee 음악 라운지</h1>
+    <p>불멍·수면·감성 노래 7곡 (@dhlee233)</p>
+  </header>
+
+  <div class="player-box">
+    <iframe id="yt-frame" src="https://www.youtube.com/embed/a81t8wZrzZQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Logan Lee Player"></iframe>
+  </div>
+
+  <div class="now-playing">
+    <div>
+      <div class="now-title" id="now-title">🔥 불멍 감성 한국어 노래 모음</div>
+      <div class="now-meta" id="now-meta">47:49 · 한국어 · 대표 플리</div>
+    </div>
+  </div>
+
+  <div class="tracks" id="tracks"></div>
+
+  <a class="yt-link" href="https://www.youtube.com/@dhlee233" target="_blank" rel="noopener">유튜브 채널 바로가기</a>
+</div>
+
+<script>
+const TRACKS = [
+  { id: "a81t8wZrzZQ", num: "01", title: "🔥 불멍 감성 한국어 노래 모음", meta: "47:49 · 한국어 · 대표 플리" },
+  { id: "FPmV-2L8DAI", num: "02", title: "Heart of the Moon", meta: "3:20 · 영어 · 밤 감성" },
+  { id: "emwrc6x8be0", num: "03", title: "Gray City Night", meta: "6:21 · 영어 · 도시 밤" },
+  { id: "5p7JtWiP86E", num: "04", title: "아직 너를 보내지 못해", meta: "3:10 · 한국어 · 발라드" },
+  { id: "jUFI1f3uXUg", num: "05", title: "고요한 밤", meta: "3:52 · 한국어 · 밤·수면" },
+  { id: "SsuKPUTt3Rk", num: "06", title: "아내 생일 축하 노래 '나의 사랑 생일'", meta: "4:15 · 한국어 · 기념일" },
+  { id: "LEiJA--R6A0", num: "07", title: "Shorts '나의 사랑' 한 소절", meta: "0:16 · 한국어 · 숏츠" }
+];
+let currentId = TRACKS[0].id;
+
+function isLiked(id) { return localStorage.getItem("like_" + id) === "1"; }
+function toggleLike(id, e) {
+  e.stopPropagation();
+  if (isLiked(id)) localStorage.removeItem("like_" + id);
+  else localStorage.setItem("like_" + id, "1");
+  render();
+}
+function play(track) {
+  currentId = track.id;
+  document.getElementById("yt-frame").src = "https://www.youtube.com/embed/" + track.id + "?autoplay=1&rel=0";
+  document.getElementById("now-title").textContent = track.title;
+  document.getElementById("now-meta").textContent = track.meta;
+  render();
+}
+function render() {
+  const wrap = document.getElementById("tracks");
+  wrap.innerHTML = "";
+  for (const t of TRACKS) {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "track" + (t.id === currentId ? " active" : "");
+    row.innerHTML = '<span class="track-num">' + t.num + '</span>'
+      + '<div class="track-info"><div class="track-name">' + t.title + '</div><div class="track-sub">' + t.meta + '</div></div>';
+    const like = document.createElement("button");
+    like.type = "button";
+    like.className = "like-btn" + (isLiked(t.id) ? " liked" : "");
+    like.textContent = isLiked(t.id) ? "♥" : "♡";
+    like.addEventListener("click", (e) => toggleLike(t.id, e));
+    row.appendChild(like);
+    row.addEventListener("click", () => play(t));
+    wrap.appendChild(row);
+  }
+}
+render();
+</script>
+</body>
+</html>
