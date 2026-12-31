@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com; frame-src https://www.youtube.com https://www.youtube-nocookie.com; img-src 'self' https: data:;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://sdk.minepi.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://socialchain.app https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://abacus.jasoncameron.dev; frame-src https://www.youtube.com https://www.youtube-nocookie.com; img-src 'self' https: data:;">
 <title>Logan Lee 음악 라운지</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <style>
@@ -74,6 +74,22 @@
   }
   .pi-status.ok { color: #9be29b; }
   .pi-status.error { color: #ff9b8a; }
+  .visitor-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .visitor-badge .visit-eye { font-size: 13px; }
+  .visitor-badge b { color: var(--text); font-weight: 700; }
   .player-box {
     position: relative;
     width: 100%;
@@ -163,6 +179,10 @@
       </button>
     </div>
     <div class="pi-status" id="pi-status" role="status" aria-live="polite"></div>
+    <div class="visitor-badge" id="visitor-badge" aria-label="방문자 수">
+      <span class="visit-eye" aria-hidden="true">👁</span>
+      <span>총 방문 <b id="visit-total">-</b>명 · 오늘 <b id="visit-today">-</b>명</span>
+    </div>
   </header>
 
   <div class="player-box">
@@ -371,6 +391,73 @@ document.getElementById("pi-login-btn").addEventListener("click", () => {
     console.warn("Pi SDK init skipped:", err);
     setPiStatus("Pi SDK를 사용할 수 없어요. 음악 재생은 그대로 이용할 수 있어요.", "");
   }
+})();
+</script>
+
+<script>
+/* 방문자 카운터 (abacus.jasoncameron.dev · 무료)
+   - 같은 탭 세션 안에서는 새로고침해도 한 번만 카운트한다 (sessionStorage visit_counted_YYYY-MM-DD, KST 기준).
+   - 세션 첫 방문이면 /hit/ 로 총 방문·오늘 방문을 올리고, 이미 카운트한 세션이면 /get/ 으로 읽어 표시만 한다.
+   - 어느 단계에서 실패해도 조용히 무시하며 플레이어·Pi 로그인에는 영향을 주지 않는다. */
+(function () {
+  var ABACUS_BASE = "https://abacus.jasoncameron.dev";
+  var ABACUS_NS = "duckhyeonglee-loganlee0220";
+  var totalEl = document.getElementById("visit-total");
+  var todayEl = document.getElementById("visit-today");
+  if (!totalEl || !todayEl) return;
+
+  function kstDateKey() {
+    // KST(Asia/Seoul, UTC+9)는 서머타임이 없어 UTC+9 고정 오프셋으로 계산한다.
+    var kst = new Date(Date.now() + 9 * 60 * 60 * 1000);
+    return kst.toISOString().slice(0, 10);
+  }
+
+  function showNumber(el, value) {
+    if (typeof value === "number" && isFinite(value) && value >= 0) {
+      el.textContent = value.toLocaleString("ko-KR");
+    }
+  }
+
+  async function readCount(action, key) {
+    var res = await fetch(ABACUS_BASE + "/" + action + "/" + ABACUS_NS + "/" + key, { cache: "no-store" });
+    if (!res.ok) throw new Error("abacus HTTP " + res.status);
+    var data = await res.json();
+    if (!data || typeof data.value !== "number") throw new Error("abacus bad response");
+    return data.value;
+  }
+
+  async function initVisitorCounter() {
+    var dateKey = kstDateKey();
+    var todayKey = "visits-" + dateKey;
+    var storageKey = "visit_counted_" + dateKey;
+    var alreadyCounted = false;
+    try { alreadyCounted = sessionStorage.getItem(storageKey) === "1"; } catch (e) {}
+
+    var action = alreadyCounted ? "get" : "hit";
+    var results = await Promise.allSettled([
+      readCount(action, "visits"),
+      readCount(action, todayKey)
+    ]);
+    var total = results[0].status === "fulfilled" ? results[0].value : null;
+    var today = results[1].status === "fulfilled" ? results[1].value : null;
+
+    if (!alreadyCounted && (total !== null || today !== null)) {
+      try { sessionStorage.setItem(storageKey, "1"); } catch (e) {}
+    }
+    // 실패한 쪽은 /get/ 으로 한 번 더 조용히 시도한다(숫자가 없으면 "-" 유지).
+    if (total === null) {
+      try { total = await readCount("get", "visits"); } catch (e) {}
+    }
+    if (today === null) {
+      try { today = await readCount("get", todayKey); } catch (e) {}
+    }
+    showNumber(totalEl, total);
+    showNumber(todayEl, today);
+  }
+
+  initVisitorCounter().catch(function (err) {
+    console.warn("visitor counter skipped:", err);
+  });
 })();
 </script>
 </body>
