@@ -342,7 +342,7 @@
   </header>
 
   <div class="player-box">
-    <iframe id="yt-frame" src="https://www.youtube.com/embed/a81t8wZrzZQ?rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Logan Lee Player"></iframe>
+    <iframe id="yt-frame" src="https://www.youtube.com/embed/a81t8wZrzZQ?rel=0&cc_load_policy=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="Logan Lee Player"></iframe>
   </div>
 
   <div class="now-playing">
@@ -426,7 +426,7 @@ function toggleLike(id, e) {
 }
 function play(track) {
   currentId = track.id;
-  document.getElementById("yt-frame").src = "https://www.youtube.com/embed/" + track.id + "?autoplay=1&rel=0";
+  document.getElementById("yt-frame").src = "https://www.youtube.com/embed/" + track.id + "?autoplay=1&rel=0&cc_load_policy=0";
   document.getElementById("now-title").textContent = track.title;
   document.getElementById("now-meta").textContent = track.meta;
   render();
