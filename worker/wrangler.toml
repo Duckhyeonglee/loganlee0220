@@ -1,0 +1,8 @@
+name = "logan-lee-pi-payments"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+# 비밀값은 이 파일에 적지 않는다.
+# Cloudflare 대시보드 > 해당 Worker > Settings > Variables and Secrets 에서
+#   이름: PI_NETWORK_API_KEY, 유형: Secret
+# 으로 등록하거나, worker/ 폴더에서 `npx wrangler secret put PI_NETWORK_API_KEY` 를 실행한다.
