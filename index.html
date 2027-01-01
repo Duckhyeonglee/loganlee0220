@@ -153,9 +153,9 @@
     cursor: pointer;
   }
   .like-btn.liked { color: var(--accent); border-color: var(--accent); }
+  .yt-cta { margin-top: 16px; }
   .yt-link {
     display: inline-block;
-    margin-top: 16px;
     padding: 12px 16px;
     border-radius: 12px;
     background: var(--accent);
@@ -163,7 +163,44 @@
     text-decoration: none;
     font-weight: 600;
     font-size: 14px;
+    cursor: pointer;
   }
+  .yt-fallback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 10px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .yt-url {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+  .yt-copy-btn {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: #ffc587;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .yt-copy-btn:active { transform: scale(0.97); }
+  .yt-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    min-height: 1em;
+  }
+  .yt-note.ok { color: #9be29b; }
+  .yt-note.warn { color: #ffc587; }
   .support-stack {
     display: flex;
     flex-direction: column;
@@ -402,7 +439,14 @@
     </section>
   </div>
 
-  <a class="yt-link" href="https://www.youtube.com/@dhlee233" target="_blank" rel="noopener">유튜브 채널 바로가기</a>
+  <div class="yt-cta">
+    <a class="yt-link" id="yt-channel-link" href="https://www.youtube.com/@dhlee233" target="_blank" rel="noopener">유튜브 채널 바로가기</a>
+    <p class="yt-fallback">
+      <span class="yt-url" id="yt-url">https://www.youtube.com/@dhlee233</span>
+      <button class="yt-copy-btn" id="yt-copy-btn" type="button" aria-label="유튜브 채널 주소 복사">채널 주소 복사</button>
+    </p>
+    <p class="yt-note" id="yt-note" role="status" aria-live="polite"></p>
+  </div>
 </div>
 
 <script>
@@ -968,6 +1012,129 @@ if (songPayBtn) songPayBtn.addEventListener("click", function () {
   if (!prepareSongRequest()) return;
   runPiPayment(PI_CUSTOM_SONG_PRODUCT, setSongPayNote, SONG_PAY_SUCCESS_TEXT);
 });
+</script>
+
+<script>
+/* 유튜브 채널 바로가기 버튼 (id="yt-channel-link")
+   - Pi Browser · Pi App Studio 미리보기(iframe)에서는 Pi.openUrlInSystemBrowser로 시스템 브라우저에 연다.
+     (target="_blank"는 Pi Browser WebView에서 막혀 아무 일도 일어나지 않으므로 직접 처리한다.)
+   - 일반 브라우저(최상위 창)에서는 클릭 제스처를 유지하려고 기다리지 않고 바로 window.open으로 새 탭을 연다.
+   - 어느 쪽도 막히면 버튼 아래의 주소 표시와 ‘채널 주소 복사’ 버튼(id="yt-copy-btn")으로 안내한다.
+   - 이 스크립트는 여러 번 실행돼도 한 번만 연결되도록 dataset 플래그로 막는다. */
+(function () {
+  "use strict";
+  var YT_CHANNEL_URL = "https://www.youtube.com/@dhlee233";
+  var YT_PI_INIT_TIMEOUT_MS = 1500;
+  var YT_PI_OPEN_TIMEOUT_MS = 1200;
+  var YT_COPY_LABEL = "채널 주소 복사";
+
+  var link = document.getElementById("yt-channel-link");
+  var copyBtn = document.getElementById("yt-copy-btn");
+  var noteEl = document.getElementById("yt-note");
+  if (!link || link.dataset.ytBound === "1") return;
+  link.dataset.ytBound = "1";
+
+  function setYtNote(text, kind) {
+    if (!noteEl) return;
+    noteEl.textContent = text || "";
+    noteEl.className = "yt-note" + (kind ? " " + kind : "");
+  }
+
+  function isEmbeddedFrame() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+  }
+
+  function resetCopyBtn() {
+    if (copyBtn) copyBtn.textContent = YT_COPY_LABEL;
+  }
+
+  function showBlockedFallback() {
+    setYtNote("새 창 열기가 막혀 있어요. 아래 ‘채널 주소 복사’를 눌러 브라우저 주소창에 붙여넣어 열어 주세요.", "warn");
+    var urlEl = document.getElementById("yt-url");
+    if (urlEl && urlEl.scrollIntoView) {
+      try { urlEl.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+    }
+  }
+
+  function openWithWindowOpen() {
+    try {
+      var win = window.open(YT_CHANNEL_URL, "_blank");
+      if (win) {
+        try { win.opener = null; } catch (e) {}
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  async function openYtChannel(e) {
+    if (e) e.preventDefault();
+    setYtNote("", "");
+    resetCopyBtn();
+
+    // 1) Pi Browser 또는 iframe 안에서는 Pi SDK의 시스템 브라우저 열기를 먼저 시도한다.
+    var canUsePiBridge = !!window.Pi
+      && typeof window.Pi.openUrlInSystemBrowser === "function"
+      && (isProbablyPiBrowser() || isEmbeddedFrame());
+    if (canUsePiBridge) {
+      try {
+        await withTimeout(piInit(), YT_PI_INIT_TIMEOUT_MS, "YT_PI_INIT_TIMEOUT");
+        await withTimeout(window.Pi.openUrlInSystemBrowser(YT_CHANNEL_URL), YT_PI_OPEN_TIMEOUT_MS, "YT_PI_OPEN_TIMEOUT");
+        setYtNote("유튜브 채널을 기본 브라우저에서 열었어요.", "ok");
+        return;
+      } catch (err) {
+        console.warn("Pi.openUrlInSystemBrowser failed:", err && err.message ? err.message : err);
+      }
+    }
+
+    // 2) 일반 새 탭으로 열기
+    if (openWithWindowOpen()) {
+      setYtNote("유튜브 채널을 새 탭에서 열었어요.", "ok");
+      return;
+    }
+
+    // 3) 새 창도 막히면 주소 복사로 안내
+    showBlockedFallback();
+  }
+
+  async function copyYtUrl() {
+    var copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(YT_CHANNEL_URL);
+        copied = true;
+      }
+    } catch (e) {}
+    if (!copied) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = YT_CHANNEL_URL;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+    if (copyBtn) {
+      copyBtn.textContent = copied ? "복사됐어요!" : "길게 눌러 복사해 주세요";
+      if (copied) setTimeout(resetCopyBtn, 2000);
+    }
+    if (copied) {
+      setYtNote("채널 주소를 복사했어요. 브라우저 주소창에 붙여넣어 열어 주세요.", "ok");
+    } else {
+      setYtNote("복사가 안 되면 위 주소를 길게 눌러 직접 복사해 주세요.", "warn");
+    }
+  }
+
+  link.addEventListener("click", openYtChannel);
+  if (copyBtn && copyBtn.dataset.ytCopyBound !== "1") {
+    copyBtn.dataset.ytCopyBound = "1";
+    copyBtn.addEventListener("click", copyYtUrl);
+  }
+})();
 </script>
 </body>
 </html>
