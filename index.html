@@ -153,54 +153,251 @@
     cursor: pointer;
   }
   .like-btn.liked { color: var(--accent); border-color: var(--accent); }
-  .yt-cta { margin-top: 16px; }
-  .yt-link {
-    display: inline-block;
-    padding: 12px 16px;
-    border-radius: 12px;
+  /* 🌙 불멍 취침 타이머 */
+  .sleep-card {
+    margin-bottom: 16px;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: linear-gradient(160deg, rgba(120, 160, 255, 0.1), rgba(120, 160, 255, 0) 60%), var(--surface);
+    border: 1px solid var(--line);
+  }
+  .sleep-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .sleep-head h2 { margin: 0; font-size: 14px; font-weight: 700; }
+  .sleep-count {
+    display: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #ffd28f;
+    font-variant-numeric: tabular-nums;
+  }
+  .sleep-count.show { display: inline-block; }
+  .sleep-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sleep-pill {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .sleep-pill:active { transform: scale(0.97); }
+  .sleep-pill.active {
+    border-color: rgba(255, 159, 67, 0.65);
+    background: rgba(255, 159, 67, 0.2);
+    color: #ffc587;
+  }
+  .sleep-status {
+    margin-top: 9px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--muted);
+    min-height: 1em;
+  }
+  .sleep-status.ok { color: #9be29b; }
+  .sleep-status.warn { color: #ffc587; }
+  .sleep-resume-btn {
+    margin-top: 10px;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--accent);
     background: var(--accent);
     color: var(--accent-text);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 700;
     cursor: pointer;
   }
-  .yt-fallback {
+  .sleep-resume-btn:active { transform: scale(0.97); }
+  /* 곡 목록 필터 탭 */
+  .filter-tabs {
     display: flex;
+    gap: 8px;
     flex-wrap: wrap;
+    margin: 0 0 10px;
+  }
+  .filter-tab {
+    min-height: 36px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-tab:active { transform: scale(0.97); }
+  .filter-tab.active {
+    background: rgba(255, 159, 67, 0.16);
+    border-color: rgba(255, 159, 67, 0.55);
+    color: #ffc587;
+  }
+  .track-empty {
+    padding: 18px 14px;
+    border-radius: 14px;
+    border: 1px dashed var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+    text-align: center;
+  }
+  /* 🗂 내 신청 기록 */
+  .request-history {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .request-history-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .request-history h3 { margin: 0; font-size: 14px; font-weight: 700; }
+  .request-count { font-size: 12px; color: var(--muted); }
+  .request-empty {
+    margin: 0;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px dashed var(--line);
+    background: var(--surface-2);
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .request-list { display: flex; flex-direction: column; gap: 8px; }
+  .request-item {
+    padding: 12px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+  }
+  .request-item-top {
+    display: flex;
     align-items: center;
     gap: 8px;
-    margin: 10px 0 0;
-    font-size: 12px;
-    color: var(--muted);
+    flex-wrap: wrap;
+    margin-bottom: 6px;
   }
-  .yt-url {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12px;
+  .request-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    border: 1px solid var(--line);
     color: var(--muted);
-    word-break: break-all;
+    background: var(--surface);
   }
-  .yt-copy-btn {
-    min-height: 32px;
+  .request-badge.paid { color: #9be29b; border-color: rgba(155, 226, 155, 0.5); }
+  .request-time {
+    font-size: 11px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .request-delete {
+    margin-left: auto;
+    min-height: 30px;
     padding: 0 10px;
     border-radius: 8px;
     border: 1px solid var(--line);
-    background: var(--surface-2);
-    color: #ffc587;
+    background: var(--surface);
+    color: #ffb3a6;
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .request-delete:active { transform: scale(0.97); }
+  .request-recipient { font-size: 13px; font-weight: 700; color: var(--text); }
+  .request-mood { font-size: 12px; color: #ffc587; margin-top: 2px; }
+  .request-story {
+    margin: 6px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  /* 하단 푸터 (차분하게 낮춘 원곡 아티스트 안내 + 개인정보·안내 문구) */
+  .site-footer {
+    margin-top: 22px;
+    padding: 14px 4px 0;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+  .footer-yt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .footer-dot { color: #8d7f70; }
+  .yt-link {
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  .yt-link:hover { color: var(--text); }
+  .yt-copy-btn {
+    min-height: 28px;
+    padding: 0 8px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
     cursor: pointer;
   }
   .yt-copy-btn:active { transform: scale(0.97); }
   .yt-note {
-    margin: 8px 0 0;
-    font-size: 12px;
+    margin: 6px 0 0;
+    font-size: 11px;
     line-height: 1.5;
     color: var(--muted);
     min-height: 1em;
   }
   .yt-note.ok { color: #9be29b; }
   .yt-note.warn { color: #ffc587; }
+  .yt-url {
+    margin: 4px 0 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    color: #8d7f70;
+    word-break: break-all;
+  }
+  .footer-legal {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px dashed var(--line);
+  }
+  .footer-legal p {
+    margin: 0 0 4px;
+    font-size: 11px;
+    line-height: 1.55;
+    color: #9d9082;
+  }
+  .footer-legal p:last-child { margin-bottom: 0; }
   .support-stack {
     display: flex;
     flex-direction: column;
@@ -389,7 +586,30 @@
     </div>
   </div>
 
+  <section class="sleep-card" aria-labelledby="sleep-title">
+    <div class="sleep-head">
+      <h2 id="sleep-title">🌙 불멍 취침 타이머</h2>
+      <span class="sleep-count" id="sleep-count" aria-live="off"></span>
+    </div>
+    <div class="sleep-pills" role="group" aria-label="취침 타이머 시간 선택">
+      <button class="sleep-pill" type="button" data-sleep-min="15">15분</button>
+      <button class="sleep-pill" type="button" data-sleep-min="30">30분</button>
+      <button class="sleep-pill" type="button" data-sleep-min="60">60분</button>
+      <button class="sleep-pill" type="button" data-sleep-min="90">90분</button>
+      <button class="sleep-pill" type="button" data-sleep-min="0" id="sleep-off-btn">끄기</button>
+    </div>
+    <div class="sleep-status" id="sleep-status" role="status" aria-live="polite"></div>
+    <button class="sleep-resume-btn" id="sleep-resume-btn" type="button" hidden>▶ 다시 재생</button>
+  </section>
+
+  <div class="filter-tabs" id="filter-tabs" role="tablist" aria-label="곡 목록 필터">
+    <button class="filter-tab active" type="button" role="tab" aria-selected="true" data-filter="all">전체</button>
+    <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="liked">찜한 곡</button>
+    <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="ko">한국어</button>
+    <button class="filter-tab" type="button" role="tab" aria-selected="false" data-filter="en">영어</button>
+  </div>
   <div class="tracks" id="tracks"></div>
+  <div class="track-empty" id="track-empty" hidden></div>
 
   <div class="support-stack">
     <section class="support-card" aria-labelledby="tip-title">
@@ -405,7 +625,7 @@
 
     <section class="support-card" aria-labelledby="song-title">
       <h2 id="song-title">🎵 나만의 맞춤 노래 제작 신청</h2>
-      <p class="support-desc">생일·기념일·사랑하는 사람에게 전할 사연을 보내 주시면 Logan Lee가 맞춤 노래를 만들어 유튜브 &amp; 라운지에 올려 드려요. (3 Pi)</p>
+      <p class="support-desc">생일·기념일·사랑하는 사람에게 전할 사연을 보내 주시면 Logan Lee가 맞춤 노래를 만들어 이 라운지에 올려 드려요. (3 Pi)</p>
       <div class="song-form">
         <div class="song-field">
           <label for="song-recipient">받는 분 / 관계</label>
@@ -434,19 +654,34 @@
           <button class="pay-btn" id="song-pay-btn" type="button">3 Pi 결제하고 신청하기</button>
           <button class="copy-btn" id="song-copy-btn" type="button">요약 복사하기</button>
         </div>
-        <p class="song-note" id="song-pay-note" role="status" aria-live="polite">3 Pi 결제가 완료되면 맞춤 노래 신청이 접수돼요. 사연은 ‘요약 복사하기’로 복사해 유튜브 채널(@dhlee233)로 함께 보내 주세요.</p>
+        <p class="song-note" id="song-pay-note" role="status" aria-live="polite">3 Pi 결제가 완료되면 맞춤 노래 신청이 접수돼요. 신청 내용은 이 화면의 ‘내 신청 기록’에 안전하게 보관돼요.</p>
+      </div>
+      <div class="request-history" aria-labelledby="request-history-title">
+        <div class="request-history-head">
+          <h3 id="request-history-title">🗂 내 신청 기록</h3>
+          <span class="request-count" id="request-count"></span>
+        </div>
+        <div class="request-list" id="request-list"></div>
+        <p class="request-empty" id="request-empty">아직 저장된 신청이 없어요. 위에서 사연을 적고 ‘신청 준비하기’를 누르면 여기에 보관돼요.</p>
       </div>
     </section>
   </div>
 
-  <div class="yt-cta">
-    <a class="yt-link" id="yt-channel-link" href="https://www.youtube.com/@dhlee233" target="_blank" rel="noopener">유튜브 채널 바로가기</a>
-    <p class="yt-fallback">
-      <span class="yt-url" id="yt-url">https://www.youtube.com/@dhlee233</span>
-      <button class="yt-copy-btn" id="yt-copy-btn" type="button" aria-label="유튜브 채널 주소 복사">채널 주소 복사</button>
+  <footer class="site-footer">
+    <p class="footer-yt">
+      <span>원곡 아티스트 정보: @dhlee233</span>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <a class="yt-link" id="yt-channel-link" href="https://www.youtube.com/@dhlee233" target="_blank" rel="noopener">채널 보기</a>
+      <span class="footer-dot" aria-hidden="true">·</span>
+      <button class="yt-copy-btn" id="yt-copy-btn" type="button" aria-label="원곡 아티스트 채널 주소 복사">주소 복사</button>
     </p>
     <p class="yt-note" id="yt-note" role="status" aria-live="polite"></p>
-  </div>
+    <p class="yt-url" id="yt-url">https://www.youtube.com/@dhlee233</p>
+    <div class="footer-legal">
+      <p>개인정보 안내: Pi 로그인(사용자명) 외에 이메일·전화번호 등 개인정보를 수집하지 않아요. 찜한 곡과 신청 기록은 현재 기기 안에만 저장돼요.</p>
+      <p>안내: 이 앱은 독립 제작 음악 라운지이며 Pi Network 공식 앱이 아니에요.</p>
+    </div>
+  </footer>
 </div>
 
 <script>
@@ -460,6 +695,10 @@ const TRACKS = [
   { id: "LEiJA--R6A0", num: "07", title: "Shorts '나의 사랑' 한 소절", meta: "0:16 · 한국어 · 숏츠" }
 ];
 let currentId = TRACKS[0].id;
+let currentFilter = "all";
+let sleepTimerId = null;
+let sleepEndsAt = 0;
+let sleepStoppedTrackId = null;
 
 function isLiked(id) { return localStorage.getItem("like_" + id) === "1"; }
 function toggleLike(id, e) {
@@ -468,17 +707,52 @@ function toggleLike(id, e) {
   else localStorage.setItem("like_" + id, "1");
   render();
 }
+function trackLanguage(track) {
+  return track.meta.indexOf("한국어") !== -1 ? "ko" : "en";
+}
 function play(track) {
   currentId = track.id;
+  sleepStoppedTrackId = null;
+  const resumeBtn = document.getElementById("sleep-resume-btn");
+  if (resumeBtn) resumeBtn.hidden = true;
+  setSleepStatus("", "");
   document.getElementById("yt-frame").src = "https://www.youtube.com/embed/" + track.id + "?autoplay=1&rel=0&cc_load_policy=0";
   document.getElementById("now-title").textContent = track.title;
   document.getElementById("now-meta").textContent = track.meta;
   render();
 }
+
+/* ── 곡 목록 필터 (전체 / 찜한 곡 / 한국어 / 영어) ── */
+function visibleTracks() {
+  if (currentFilter === "liked") return TRACKS.filter(function (t) { return isLiked(t.id); });
+  if (currentFilter === "ko") return TRACKS.filter(function (t) { return trackLanguage(t) === "ko"; });
+  if (currentFilter === "en") return TRACKS.filter(function (t) { return trackLanguage(t) === "en"; });
+  return TRACKS;
+}
+function renderFilters() {
+  document.querySelectorAll(".filter-tab").forEach(function (tab) {
+    const on = tab.getAttribute("data-filter") === currentFilter;
+    tab.classList.toggle("active", on);
+    tab.setAttribute("aria-selected", on ? "true" : "false");
+  });
+}
 function render() {
   const wrap = document.getElementById("tracks");
+  const emptyEl = document.getElementById("track-empty");
+  renderFilters();
   wrap.innerHTML = "";
-  for (const t of TRACKS) {
+  const list = visibleTracks();
+  if (list.length === 0) {
+    if (emptyEl) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = currentFilter === "liked"
+        ? "찜한 곡이 아직 없어요. 곡 오른쪽의 ♡를 눌러 마음에 드는 곡을 저장해 보세요."
+        : "표시할 곡이 없어요.";
+    }
+    return;
+  }
+  if (emptyEl) emptyEl.hidden = true;
+  for (const t of list) {
     const row = document.createElement("button");
     row.type = "button";
     row.className = "track" + (t.id === currentId ? " active" : "");
@@ -494,6 +768,99 @@ function render() {
     wrap.appendChild(row);
   }
 }
+
+document.querySelectorAll(".filter-tab").forEach(function (tab) {
+  tab.addEventListener("click", function () {
+    currentFilter = tab.getAttribute("data-filter") || "all";
+    render();
+  });
+});
+
+/* ── 🌙 불멍 취침 타이머 ── */
+function setSleepStatus(text, kind) {
+  const el = document.getElementById("sleep-status");
+  if (!el) return;
+  el.textContent = text || "";
+  el.className = "sleep-status" + (kind ? " " + kind : "");
+}
+function formatSleepCountdown(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mm = String(Math.floor(totalSec / 60)).padStart(2, "0");
+  const ss = String(totalSec % 60).padStart(2, "0");
+  return mm + ":" + ss;
+}
+function markSleepPill(minutes) {
+  document.querySelectorAll(".sleep-pill").forEach(function (pill) {
+    pill.classList.toggle("active", minutes > 0 && Number(pill.getAttribute("data-sleep-min")) === minutes);
+  });
+}
+function hideSleepCountdown() {
+  const countEl = document.getElementById("sleep-count");
+  if (!countEl) return;
+  countEl.textContent = "";
+  countEl.classList.remove("show");
+}
+function updateSleepCountdown() {
+  if (!sleepTimerId) return;
+  const remaining = sleepEndsAt - Date.now();
+  if (remaining <= 0) { finishSleepTimer(); return; }
+  const countEl = document.getElementById("sleep-count");
+  if (!countEl) return;
+  countEl.textContent = "남은 시간 " + formatSleepCountdown(remaining);
+  countEl.classList.add("show");
+}
+function finishSleepTimer() {
+  if (sleepTimerId) { clearInterval(sleepTimerId); sleepTimerId = null; }
+  sleepEndsAt = 0;
+  markSleepPill(0);
+  hideSleepCountdown();
+  // 재생을 멈추고 현재 곡을 기억해 둔 뒤 ‘다시 재생’ 버튼을 보여 준다.
+  sleepStoppedTrackId = currentId;
+  const frame = document.getElementById("yt-frame");
+  if (frame) frame.src = "about:blank";
+  const stopped = TRACKS.find(function (t) { return t.id === sleepStoppedTrackId; });
+  const nowTitle = document.getElementById("now-title");
+  const nowMeta = document.getElementById("now-meta");
+  if (stopped && nowTitle && nowMeta) {
+    nowTitle.textContent = stopped.title;
+    nowMeta.textContent = stopped.meta + " · 재생 중지";
+  }
+  setSleepStatus("타이머가 끝났어요. 편히 쉬세요!", "ok");
+  const resumeBtn = document.getElementById("sleep-resume-btn");
+  if (resumeBtn) resumeBtn.hidden = false;
+}
+function startSleepTimer(minutes) {
+  if (sleepTimerId) { clearInterval(sleepTimerId); sleepTimerId = null; }
+  if (!minutes || minutes <= 0) {
+    const wasActive = sleepEndsAt > 0;
+    sleepEndsAt = 0;
+    markSleepPill(0);
+    hideSleepCountdown();
+    setSleepStatus(wasActive ? "타이머를 껐어요." : "", "");
+    return;
+  }
+  sleepEndsAt = Date.now() + minutes * 60 * 1000;
+  markSleepPill(minutes);
+  setSleepStatus(minutes + "분 뒤에 음악이 자동으로 멈춰요.", "");
+  const resumeBtn = document.getElementById("sleep-resume-btn");
+  if (resumeBtn) resumeBtn.hidden = true;
+  sleepTimerId = setInterval(updateSleepCountdown, 250);
+  updateSleepCountdown();
+}
+function resumeAfterSleep() {
+  const track = TRACKS.find(function (t) { return t.id === currentId; }) || TRACKS[0];
+  play(track);
+  setSleepStatus("다시 재생을 시작했어요. 좋은 밤 보내세요 🌙", "ok");
+}
+
+document.querySelectorAll(".sleep-pill").forEach(function (pill) {
+  pill.addEventListener("click", function () {
+    startSleepTimer(Number(pill.getAttribute("data-sleep-min")));
+  });
+});
+const sleepResumeBtn = document.getElementById("sleep-resume-btn");
+if (sleepResumeBtn) sleepResumeBtn.addEventListener("click", resumeAfterSleep);
+
 render();
 </script>
 
@@ -799,7 +1166,7 @@ function setPaymentButtonsDisabled(disabled) {
 }
 
 /* Pi.createPayment 실행 + Worker 승인/완료 콜백. 서버 완료가 확인된 경우에만 성공 문구를 표시한다. */
-async function runPiPayment(product, setNote, successText) {
+async function runPiPayment(product, setNote, successText, onCompleted) {
   if (!PI_PAYMENTS_ENABLED) {
     setNote(PI_TIP_NOT_READY_MESSAGE, "info");
     return;
@@ -851,6 +1218,9 @@ async function runPiPayment(product, setNote, successText) {
           }
           outcome = "completed";
           setNote(successText, "info");
+          if (typeof onCompleted === "function") {
+            try { onCompleted(); } catch (cbErr) { console.warn("payment completion handler failed:", cbErr); }
+          }
         },
         onCancel: function () {
           outcome = "cancelled";
@@ -908,8 +1278,157 @@ document.querySelectorAll(".tip-btn").forEach(function (btn) {
 });
 
 /* 맞춤 노래 제작 신청: 입력 내용을 미리보기·복사한 뒤 3 Pi 결제로 신청한다. */
-const SONG_PAY_HINT = "3 Pi 결제가 완료되면 맞춤 노래 신청이 접수돼요. 사연은 ‘요약 복사하기’로 복사해 유튜브 채널(@dhlee233)로 함께 보내 주세요.";
-const SONG_PAY_SUCCESS_TEXT = "3 Pi 결제가 완료됐어요! ‘요약 복사하기’로 사연을 복사해 유튜브 채널(@dhlee233)로 보내 주시면 맞춤 노래 제작을 시작할게요!";
+const SONG_PAY_HINT = "3 Pi 결제가 완료되면 맞춤 노래 신청이 접수돼요. 신청 내용은 이 화면의 ‘내 신청 기록’에 안전하게 보관돼요.";
+const SONG_PAY_SUCCESS_TEXT = "3 Pi 결제가 완료됐어요! 신청 내용은 ‘내 신청 기록’에 결제 완료로 보관돼요.";
+
+/* 🗂 내 신청 기록 — 이 기기(localStorage key: loganlee_song_requests)에만 저장한다.
+   상태는 ‘작성됨’(prepared) / ‘결제 완료’(paid) 두 가지이며, 항목별로 삭제할 수 있다. */
+const SONG_REQUEST_STORAGE_KEY = "loganlee_song_requests";
+const SONG_REQUEST_MAX_ITEMS = 20;
+let songRequests = [];
+let lastPreparedRequestId = null;
+
+function loadSongRequests() {
+  try {
+    const raw = localStorage.getItem(SONG_REQUEST_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(function (r) {
+      return r && typeof r.id === "string" && typeof r.recipient === "string";
+    }).map(function (r) {
+      return {
+        id: r.id,
+        createdAt: typeof r.createdAt === "string" ? r.createdAt : "",
+        status: r.status === "paid" ? "paid" : "prepared",
+        recipient: String(r.recipient || ""),
+        occasion: String(r.occasion || ""),
+        story: String(r.story || "")
+      };
+    }).slice(0, SONG_REQUEST_MAX_ITEMS);
+  } catch (e) {
+    return [];
+  }
+}
+
+function persistSongRequests() {
+  try {
+    localStorage.setItem(SONG_REQUEST_STORAGE_KEY, JSON.stringify(songRequests.slice(0, SONG_REQUEST_MAX_ITEMS)));
+  } catch (e) {
+    console.warn("song request storage unavailable:", e && e.message ? e.message : e);
+  }
+}
+
+function formatRequestTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  // KST(UTC+9 고정 오프셋)로 표시
+  const kst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
+  const mo = String(kst.getUTCMonth() + 1).padStart(2, "0");
+  const da = String(kst.getUTCDate()).padStart(2, "0");
+  const hh = String(kst.getUTCHours()).padStart(2, "0");
+  const mi = String(kst.getUTCMinutes()).padStart(2, "0");
+  return kst.getUTCFullYear() + "-" + mo + "-" + da + " " + hh + ":" + mi;
+}
+
+function storyPreview(story) {
+  const clean = String(story || "").replace(/\s+/g, " ").trim();
+  return clean.length > 90 ? clean.slice(0, 90) + "…" : clean;
+}
+
+function renderSongRequests() {
+  const listEl = document.getElementById("request-list");
+  const emptyEl = document.getElementById("request-empty");
+  const countEl = document.getElementById("request-count");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+  if (countEl) countEl.textContent = songRequests.length ? songRequests.length + "개" : "";
+  if (emptyEl) emptyEl.hidden = songRequests.length > 0;
+  for (const req of songRequests) {
+    const item = document.createElement("div");
+    item.className = "request-item";
+    item.setAttribute("data-request-id", req.id);
+
+    const top = document.createElement("div");
+    top.className = "request-item-top";
+
+    const badge = document.createElement("span");
+    badge.className = "request-badge" + (req.status === "paid" ? " paid" : "");
+    badge.textContent = req.status === "paid" ? "결제 완료" : "작성됨";
+    top.appendChild(badge);
+
+    const time = document.createElement("span");
+    time.className = "request-time";
+    time.textContent = formatRequestTime(req.createdAt);
+    top.appendChild(time);
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "request-delete";
+    del.textContent = "삭제";
+    del.setAttribute("aria-label", req.recipient + " 신청 기록 삭제");
+    del.addEventListener("click", function () { deleteSongRequest(req.id); });
+    top.appendChild(del);
+    item.appendChild(top);
+
+    const recipient = document.createElement("div");
+    recipient.className = "request-recipient";
+    recipient.textContent = "받는 분: " + req.recipient;
+    item.appendChild(recipient);
+
+    const mood = document.createElement("div");
+    mood.className = "request-mood";
+    mood.textContent = "분위기: " + req.occasion;
+    item.appendChild(mood);
+
+    const story = document.createElement("p");
+    story.className = "request-story";
+    story.textContent = storyPreview(req.story);
+    item.appendChild(story);
+
+    listEl.appendChild(item);
+  }
+}
+
+function savePreparedSongRequest(recipient, occasion, story) {
+  const existing = songRequests.find(function (r) {
+    return r.status === "prepared" && r.recipient === recipient && r.occasion === occasion && r.story === story;
+  });
+  if (existing) {
+    existing.createdAt = new Date().toISOString();
+    songRequests = [existing].concat(songRequests.filter(function (r) { return r.id !== existing.id; }));
+    lastPreparedRequestId = existing.id;
+  } else {
+    const entry = {
+      id: "req-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8),
+      createdAt: new Date().toISOString(),
+      status: "prepared",
+      recipient: recipient,
+      occasion: occasion,
+      story: story
+    };
+    songRequests = [entry].concat(songRequests).slice(0, SONG_REQUEST_MAX_ITEMS);
+    lastPreparedRequestId = entry.id;
+  }
+  persistSongRequests();
+  renderSongRequests();
+}
+
+function markLastSongRequestPaid() {
+  let target = songRequests.find(function (r) { return r.id === lastPreparedRequestId; });
+  if (!target) target = songRequests.find(function (r) { return r.status === "prepared"; });
+  if (!target) return;
+  target.status = "paid";
+  persistSongRequests();
+  renderSongRequests();
+}
+
+function deleteSongRequest(id) {
+  songRequests = songRequests.filter(function (r) { return r.id !== id; });
+  if (lastPreparedRequestId === id) lastPreparedRequestId = null;
+  persistSongRequests();
+  renderSongRequests();
+}
 
 function setSongNote(text, kind) {
   const el = document.getElementById("song-note");
@@ -968,6 +1487,7 @@ function prepareSongRequest() {
   setSongPayNote(SONG_PAY_HINT, "");
   const copyBtn = document.getElementById("song-copy-btn");
   if (copyBtn) copyBtn.textContent = "요약 복사하기";
+  savePreparedSongRequest(recipient, occasion, story);
   return true;
 }
 
@@ -1010,8 +1530,11 @@ const songPayBtn = document.getElementById("song-pay-btn");
 if (songPayBtn) songPayBtn.addEventListener("click", function () {
   if (piPaymentBusy) return;
   if (!prepareSongRequest()) return;
-  runPiPayment(PI_CUSTOM_SONG_PRODUCT, setSongPayNote, SONG_PAY_SUCCESS_TEXT);
+  runPiPayment(PI_CUSTOM_SONG_PRODUCT, setSongPayNote, SONG_PAY_SUCCESS_TEXT, markLastSongRequestPaid);
 });
+
+songRequests = loadSongRequests();
+renderSongRequests();
 </script>
 
 <script>
@@ -1026,7 +1549,7 @@ if (songPayBtn) songPayBtn.addEventListener("click", function () {
   var YT_CHANNEL_URL = "https://www.youtube.com/@dhlee233";
   var YT_PI_INIT_TIMEOUT_MS = 1500;
   var YT_PI_OPEN_TIMEOUT_MS = 1200;
-  var YT_COPY_LABEL = "채널 주소 복사";
+  var YT_COPY_LABEL = "주소 복사";
 
   var link = document.getElementById("yt-channel-link");
   var copyBtn = document.getElementById("yt-copy-btn");
@@ -1049,7 +1572,7 @@ if (songPayBtn) songPayBtn.addEventListener("click", function () {
   }
 
   function showBlockedFallback() {
-    setYtNote("새 창 열기가 막혀 있어요. 아래 ‘채널 주소 복사’를 눌러 브라우저 주소창에 붙여넣어 열어 주세요.", "warn");
+    setYtNote("새 창 열기가 막혀 있어요. 위 ‘주소 복사’를 눌러 브라우저 주소창에 붙여넣어 열어 주세요.", "warn");
     var urlEl = document.getElementById("yt-url");
     if (urlEl && urlEl.scrollIntoView) {
       try { urlEl.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
