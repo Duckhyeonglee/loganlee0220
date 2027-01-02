@@ -554,6 +554,65 @@
   }
   .pay-btn:active { transform: scale(0.97); }
   .pay-btn:disabled { opacity: 0.6; cursor: default; }
+  /* 📡 Coin Signal Radar 교차 홍보 카드 (맨 아래, 라운지와 같은 따뜻한 다크톤) */
+  .radar-promo {
+    margin-top: 18px;
+    padding: 18px;
+    border-radius: 16px;
+    background:
+      radial-gradient(circle at 88% 0%, rgba(255, 159, 67, 0.18), transparent 55%),
+      linear-gradient(160deg, #241c17 0%, #1a1512 70%, #161210 100%);
+    border: 1px solid rgba(255, 224, 185, 0.16);
+  }
+  .radar-promo h2 {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+  .radar-promo-desc {
+    margin: 6px 0 14px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .radar-promo-open {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 12px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.12s ease;
+  }
+  .radar-promo-open:active { transform: scale(0.98); }
+  .radar-promo-shorts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .radar-promo-shorts a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--line);
+    color: #f3d6b4;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.12s ease;
+  }
+  .radar-promo-shorts a:active { transform: scale(0.97); }
 </style>
 </head>
 <body>
@@ -666,6 +725,16 @@
       </div>
     </section>
   </div>
+
+  <section class="radar-promo" aria-labelledby="radar-promo-title">
+    <h2 id="radar-promo-title">📡 Coin Signal Radar</h2>
+    <p class="radar-promo-desc">Logan Lee가 만든 4H · 1H · 15m 트리플 펄스 코인 지표 앱</p>
+    <a class="radar-promo-open" href="https://coinsignalradar6905.pinet.com" target="_blank" rel="noopener noreferrer">앱 열기 ↗</a>
+    <div class="radar-promo-shorts">
+      <a href="https://youtube.com/shorts/qjL4M6fzmKo" target="_blank" rel="noopener noreferrer">🎬 20초 소개 · KR</a>
+      <a href="https://youtube.com/shorts/DyU_TYA4vaI" target="_blank" rel="noopener noreferrer">🎬 20초 소개 · EN</a>
+    </div>
+  </section>
 
   <footer class="site-footer">
     <p class="footer-yt">
