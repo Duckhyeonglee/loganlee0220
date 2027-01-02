@@ -10,7 +10,7 @@
  */
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { CATALOG, isAllowedOrigin } from "./worker.js";
+import worker, { CATALOG, isAllowedOrigin, normalizeApiKey } from "./worker.js";
 
 const DUMMY_KEY = "dummy-test-key-not-real";
 const ENV = { PI_NETWORK_API_KEY: DUMMY_KEY };
@@ -663,13 +663,98 @@ test("missing PI_NETWORK_API_KEY: approve / complete / incomplete → 503 and no
     { path: "/api/payments/incomplete", body: { payment: { identifier: "pay_1234567890abcdef" } } },
   ];
   for (const c of calls) {
-    for (const env of [{}, { PI_NETWORK_API_KEY: "" }, { PI_NETWORK_API_KEY: null }]) {
+    for (const env of [
+      {},
+      { PI_NETWORK_API_KEY: "" },
+      { PI_NETWORK_API_KEY: null },
+      { PI_NETWORK_API_KEY: "   " },
+      { PI_NETWORK_API_KEY: "\r\n\t " },
+      { PI_NETWORK_API_KEY: "Key " },
+      { PI_NETWORK_API_KEY: "  Key  \n" },
+    ]) {
       const r = await callWorker({ method: "POST", path: c.path, body: c.body, env });
-      assert.equal(r.response.status, 503, c.path);
+      assert.equal(r.response.status, 503, c.path + " " + JSON.stringify(env));
       assert.equal(r.json.error, "PI_NETWORK_API_KEY_NOT_CONFIGURED", c.path);
     }
   }
   assert.equal(mock.calls.length, 0);
+});
+
+/* ------------------------------------------------------------------ */
+/* API 키 정규화 (앞뒤 공백·줄바꿈·Key 접두사)                          */
+/* ------------------------------------------------------------------ */
+
+test("normalizeApiKey: trims whitespace/newlines, strips one leading 'Key ' prefix, empty for blank", () => {
+  const cases = [
+    [DUMMY_KEY, DUMMY_KEY],
+    ["  " + DUMMY_KEY + "  ", DUMMY_KEY],
+    ["\n" + DUMMY_KEY + "\r\n", DUMMY_KEY],
+    ["\t " + DUMMY_KEY + "\n", DUMMY_KEY],
+    ["Key " + DUMMY_KEY, DUMMY_KEY],
+    ["  Key   " + DUMMY_KEY + " \n", DUMMY_KEY],
+    ["key " + DUMMY_KEY, DUMMY_KEY],
+    ["KEY\t" + DUMMY_KEY + "\r\n", DUMMY_KEY],
+    ["\nKey " + DUMMY_KEY + "\n", DUMMY_KEY],
+    ["Key " + DUMMY_KEY + " trailer", DUMMY_KEY + " trailer"], // 앞쪽 접두사 하나만 제거
+    ["   ", ""],
+    ["\r\n\t ", ""],
+    ["Key ", ""],
+    ["  Key  \n", ""],
+    ["", ""],
+    [null, ""],
+    [undefined, ""],
+  ];
+  for (const [input, expected] of cases) {
+    assert.equal(
+      normalizeApiKey({ PI_NETWORK_API_KEY: input }),
+      expected,
+      "input=" + JSON.stringify(input)
+    );
+  }
+  assert.equal(normalizeApiKey({}), "");
+  assert.equal(normalizeApiKey(null), "");
+  assert.equal(normalizeApiKey({ PI_NETWORK_API_KEY: 12345 }), "");
+});
+
+test("GET /health: configured=true for padded / newline / 'Key '-prefixed key, never leaks the key", async () => {
+  for (const value of [
+    "  " + DUMMY_KEY + "  ",
+    "\n" + DUMMY_KEY + "\r\n",
+    "Key " + DUMMY_KEY,
+    "  Key   " + DUMMY_KEY + "\n",
+    "\tKEY\r\n" + DUMMY_KEY,
+  ]) {
+    const r = await callWorker({ path: "/health", env: { PI_NETWORK_API_KEY: value } });
+    assert.equal(r.response.status, 200, JSON.stringify(value));
+    assert.equal(r.json.configured, true, JSON.stringify(value));
+    assert.ok(!r.text.includes(DUMMY_KEY), "response must never contain the API key");
+  }
+});
+
+test("approve: padded / newline / 'Key '-prefixed PI_NETWORK_API_KEY is normalized before calling Pi", async (t) => {
+  const envs = [
+    "  " + DUMMY_KEY + "  ",
+    "\n" + DUMMY_KEY + "\r\n",
+    "Key " + DUMMY_KEY,
+    "  Key   " + DUMMY_KEY + " \r\n",
+  ];
+  for (const value of envs) {
+    const mock = useMock(t, [makePayment()]);
+    const r = await callWorker({
+      method: "POST",
+      path: "/api/payments/approve",
+      body: { paymentId: "pay_1234567890abcdef" },
+      env: { PI_NETWORK_API_KEY: value },
+    });
+    assert.equal(r.response.status, 200, JSON.stringify(value) + " → " + r.text);
+    assert.equal(r.json.ok, true, JSON.stringify(value));
+    assert.equal(r.json.alreadyApproved, false, JSON.stringify(value));
+    assert.equal(mock.calls.length, 2, JSON.stringify(value));
+    for (const call of mock.calls) {
+      assert.equal(call.headers.get("Authorization"), "Key " + DUMMY_KEY, JSON.stringify(value));
+    }
+    assert.ok(!r.text.includes(DUMMY_KEY), "response must never contain the API key");
+  }
 });
 
 test("unknown route → 404; wrong method on payment routes → 405", async () => {

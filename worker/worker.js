@@ -119,12 +119,24 @@ function errorResponse(err, origin) {
   return jsonResponse(body, err.status || 500, origin);
 }
 
+/**
+ * env.PI_NETWORK_API_KEY 를 정규화한다.
+ *   - 앞뒤 공백·줄바꿈(.trim()) 제거
+ *   - 복사·붙여넣기 실수로 앞에 붙은 `Key ` 접두사(/^Key\s+/i) 제거 후 다시 trim
+ * 설정이 없거나 문자열이 아니면 빈 문자열을 돌려준다.
+ * 반환값(키)은 절대 로그·에러·응답에 담지 않는다.
+ */
+export function normalizeApiKey(env) {
+  if (!env || typeof env.PI_NETWORK_API_KEY !== "string") return "";
+  let key = env.PI_NETWORK_API_KEY.trim();
+  if (/^Key\s+/i.test(key)) key = key.replace(/^Key\s+/i, "").trim();
+  // "Key " 처럼 접두사만 붙여넣은 경우(trim 후 "Key"만 남음)도 미설정으로 본다.
+  if (/^Key$/i.test(key)) key = "";
+  return key;
+}
+
 function hasApiKey(env) {
-  return Boolean(
-    env &&
-      typeof env.PI_NETWORK_API_KEY === "string" &&
-      env.PI_NETWORK_API_KEY.length > 0
-  );
+  return normalizeApiKey(env).length > 0;
 }
 
 function isValidId(value) {
@@ -191,7 +203,7 @@ async function readJsonBody(request) {
  */
 async function piRequest(env, method, path, body) {
   const headers = {
-    Authorization: "Key " + env.PI_NETWORK_API_KEY,
+    Authorization: "Key " + normalizeApiKey(env),
     Accept: "application/json",
   };
   const init = { method, headers };
