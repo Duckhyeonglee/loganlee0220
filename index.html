@@ -1951,7 +1951,7 @@ renderSongRequests();
     }
 
     // 2) 이동이 막혔거나 Pi Browser 밖이면: Pi 브리지(시스템 브라우저) → 새 탭 → 주소 복사 폴백
-    if (await openViaBridgeOrTab(url, "Coin Signal Radar를 브라우저에서 열었어요.")) return;
+    if (await openViaBridgeOrTab(url, "Coin Signal Radar를 열었어요.")) return;
     showCopyFallback(url);
   }
 
@@ -2010,8 +2010,8 @@ renderSongRequests();
   });
 
   appLink.addEventListener("click", openRadarApp);
-  if (krLink) krLink.addEventListener("click", function (e) { openShorts(e, "한국어 20초 소개 영상을 기본 브라우저에서 열었어요."); });
-  if (enLink) enLink.addEventListener("click", function (e) { openShorts(e, "영어 20초 소개 영상을 기본 브라우저에서 열었어요."); });
+  if (krLink) krLink.addEventListener("click", function (e) { openShorts(e, "한국어 20초 소개 영상을 열었어요."); });
+  if (enLink) enLink.addEventListener("click", function (e) { openShorts(e, "영어 20초 소개 영상을 열었어요."); });
 })();
 </script>
 </body>
