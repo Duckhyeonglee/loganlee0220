@@ -613,6 +613,84 @@
     transition: transform 0.12s ease;
   }
   .radar-promo-shorts a:active { transform: scale(0.97); }
+  .radar-promo-links {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 224, 185, 0.12);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .radar-promo-links summary {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    color: #d9bf9f;
+    list-style: none;
+  }
+  .radar-promo-links summary::-webkit-details-marker { display: none; }
+  .radar-promo-links summary::after {
+    content: "▾";
+    margin-left: auto;
+    font-size: 11px;
+  }
+  .radar-promo-links[open] summary::after { content: "▴"; }
+  .radar-promo-links ul {
+    list-style: none;
+    margin: 4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .radar-promo-links li {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .radar-promo-links .radar-url-label {
+    flex-shrink: 0;
+    width: 26px;
+    font-weight: 700;
+    color: #ffc587;
+  }
+  .radar-promo-links .radar-url {
+    flex: 1;
+    min-width: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--muted);
+    word-break: break-all;
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  .radar-copy-btn {
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface-2);
+    color: #ffc587;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .radar-copy-btn:active { transform: scale(0.97); }
+  .radar-promo-note {
+    margin: 8px 0 0;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    min-height: 1em;
+  }
+  .radar-promo-note.ok { color: #9be29b; }
+  .radar-promo-note.warn { color: #ffc587; }
 </style>
 </head>
 <body>
@@ -729,11 +807,20 @@
   <section class="radar-promo" aria-labelledby="radar-promo-title">
     <h2 id="radar-promo-title">📡 Coin Signal Radar</h2>
     <p class="radar-promo-desc">Logan Lee가 만든 4H · 1H · 15m 트리플 펄스 코인 지표 앱</p>
-    <a class="radar-promo-open" href="https://coinsignalradar6905.pinet.com" target="_blank" rel="noopener noreferrer">앱 열기 ↗</a>
+    <a class="radar-promo-open" id="radar-app-link" href="https://coinsignalradar6905.pinet.com" target="_top" rel="noopener noreferrer">앱 열기 ↗</a>
     <div class="radar-promo-shorts">
-      <a href="https://youtube.com/shorts/qjL4M6fzmKo" target="_blank" rel="noopener noreferrer">🎬 20초 소개 · KR</a>
-      <a href="https://youtube.com/shorts/DyU_TYA4vaI" target="_blank" rel="noopener noreferrer">🎬 20초 소개 · EN</a>
+      <a id="radar-shorts-kr" href="https://www.youtube.com/watch?v=qjL4M6fzmKo" target="_blank" rel="noopener noreferrer">🎬 20초 소개 · KR</a>
+      <a id="radar-shorts-en" href="https://www.youtube.com/watch?v=DyU_TYA4vaI" target="_blank" rel="noopener noreferrer">🎬 20초 소개 · EN</a>
     </div>
+    <details class="radar-promo-links" id="radar-promo-links">
+      <summary>주소 복사 · 길게 눌러 복사</summary>
+      <ul>
+        <li><span class="radar-url-label">앱</span><code class="radar-url">https://coinsignalradar6905.pinet.com</code><button class="radar-copy-btn" type="button" data-radar-copy="https://coinsignalradar6905.pinet.com" aria-label="Coin Signal Radar 주소 복사">복사</button></li>
+        <li><span class="radar-url-label">KR</span><code class="radar-url">https://www.youtube.com/watch?v=qjL4M6fzmKo</code><button class="radar-copy-btn" type="button" data-radar-copy="https://www.youtube.com/watch?v=qjL4M6fzmKo" aria-label="한국어 20초 소개 영상 주소 복사">복사</button></li>
+        <li><span class="radar-url-label">EN</span><code class="radar-url">https://www.youtube.com/watch?v=DyU_TYA4vaI</code><button class="radar-copy-btn" type="button" data-radar-copy="https://www.youtube.com/watch?v=DyU_TYA4vaI" aria-label="영어 20초 소개 영상 주소 복사">복사</button></li>
+      </ul>
+    </details>
+    <p class="radar-promo-note" id="radar-promo-note" role="status" aria-live="polite"></p>
   </section>
 
   <footer class="site-footer">
@@ -1726,6 +1813,205 @@ renderSongRequests();
     copyBtn.dataset.ytCopyBound = "1";
     copyBtn.addEventListener("click", copyYtUrl);
   }
+})();
+</script>
+
+<script>
+/* 📡 Coin Signal Radar 교차 홍보 카드 버튼 (id="radar-app-link" · "radar-shorts-kr" · "radar-shorts-en")
+   - Pi Browser WebView · PiNet 래퍼 iframe · Pi App Studio 미리보기에서는 target="_blank" 새 창이 막혀 아무 반응이 없다.
+     (같은 이유로 유튜브 채널 버튼을 Pi.openUrlInSystemBrowser 방식으로 고친 패턴을 그대로 따른다.)
+   - '앱 열기'(Coin Signal Radar PiNet 앱): Pi Browser 안에서는 Pi Browser 창의 최상위(PiNet 래퍼)를 해당 PiNet 주소로 이동해
+     Pi Browser 안에서 앱을 열고, 이동이 막히면(Pi App Studio 샌드박스 등) Pi.openUrlInSystemBrowser → window.open → 주소 복사 순으로 폴백한다.
+   - 쇼츠 2버튼: Pi Browser · iframe에서는 Pi.openUrlInSystemBrowser → window.open → 주소 복사 순.
+   - 어느 쪽도 막히면 카드 아래 '주소 복사 · 길게 눌러 복사' 칸을 펼치고 안내 문구를 보여 준다. */
+(function () {
+  "use strict";
+  var PI_INIT_TIMEOUT_MS = 1500;
+  var PI_OPEN_TIMEOUT_MS = 1200;
+  var TOP_NAV_FALLBACK_MS = 3000;
+
+  var appLink = document.getElementById("radar-app-link");
+  var krLink = document.getElementById("radar-shorts-kr");
+  var enLink = document.getElementById("radar-shorts-en");
+  var noteEl = document.getElementById("radar-promo-note");
+  var linksBox = document.getElementById("radar-promo-links");
+  if (!appLink || appLink.dataset.radarBound === "1") return;
+  appLink.dataset.radarBound = "1";
+
+  var navLeft = false;
+  window.addEventListener("pagehide", function () { navLeft = true; });
+  window.addEventListener("beforeunload", function () { navLeft = true; });
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") navLeft = true;
+  });
+
+  function setNote(text, kind) {
+    if (!noteEl) return;
+    noteEl.textContent = text || "";
+    noteEl.className = "radar-promo-note" + (kind ? " " + kind : "");
+  }
+
+  function isEmbeddedFrame() {
+    try { return window.self !== window.top; } catch (e) { return true; }
+  }
+
+  function inPiBrowser() {
+    try {
+      if (typeof isProbablyPiBrowser === "function") return isProbablyPiBrowser();
+      return /PiBrowser|minepi|PiApp|Pi Network/i.test(navigator.userAgent || "");
+    } catch (e) { return false; }
+  }
+
+  function withTimeout(promise, ms, message) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error(message)); }, ms);
+      Promise.resolve(promise).then(
+        function (value) { clearTimeout(timer); resolve(value); },
+        function (err) { clearTimeout(timer); reject(err); }
+      );
+    });
+  }
+
+  function piReady() {
+    if (typeof piInit === "function") return piInit();
+    if (window.Pi && typeof window.Pi.init === "function") return window.Pi.init({ version: "2.0" });
+    return Promise.reject(new Error("NO_PI_SDK"));
+  }
+
+  function openWithWindowOpen(url) {
+    try {
+      var win = window.open(url, "_blank");
+      if (win) {
+        try { win.opener = null; } catch (e) {}
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function openWithPiBridge(url) {
+    return withTimeout(piReady(), PI_INIT_TIMEOUT_MS, "RADAR_PI_INIT_TIMEOUT").then(function () {
+      return withTimeout(window.Pi.openUrlInSystemBrowser(url), PI_OPEN_TIMEOUT_MS, "RADAR_PI_OPEN_TIMEOUT");
+    });
+  }
+
+  async function openViaBridgeOrTab(url, okNote) {
+    var canUsePiBridge = !!window.Pi
+      && typeof window.Pi.openUrlInSystemBrowser === "function"
+      && (inPiBrowser() || isEmbeddedFrame());
+    if (canUsePiBridge) {
+      try {
+        await openWithPiBridge(url);
+        setNote(okNote, "ok");
+        return true;
+      } catch (err) {
+        console.warn("Pi.openUrlInSystemBrowser failed:", err && err.message ? err.message : err);
+      }
+    }
+    if (openWithWindowOpen(url)) {
+      setNote(okNote, "ok");
+      return true;
+    }
+    return false;
+  }
+
+  function showCopyFallback(url) {
+    if (linksBox) linksBox.open = true;
+    setNote("새 창 열기가 막혀 있어요. 아래 ‘주소 복사’를 누르거나 주소를 길게 눌러 복사한 뒤 브라우저 주소창에 붙여넣어 열어 주세요.", "warn");
+    var codes = document.querySelectorAll(".radar-promo-links .radar-url");
+    for (var i = 0; i < codes.length; i++) {
+      if ((codes[i].textContent || "").trim() === url) {
+        try { codes[i].scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+        break;
+      }
+    }
+  }
+
+  async function openRadarApp(e) {
+    if (e) e.preventDefault();
+    setNote("", "");
+    var url = appLink.getAttribute("href") || "https://coinsignalradar6905.pinet.com";
+
+    // 1) Pi Browser 안: 같은 Pi Browser 창의 최상위(PiNet 래퍼 페이지)를 Coin Signal Radar PiNet 주소로 이동한다.
+    if (inPiBrowser()) {
+      navLeft = false;
+      var moved = false;
+      try {
+        var topWin = window.top || window;
+        topWin.location.href = url;
+        moved = true;
+      } catch (err) {
+        console.warn("Coin Signal Radar top navigation failed:", err && err.message ? err.message : err);
+      }
+      if (moved) {
+        // 이동이 시작되면 pagehide/visibilitychange로 navLeft가 켜지고, 끝내 그대로면 폴백을 이어 간다.
+        await new Promise(function (resolve) { setTimeout(resolve, TOP_NAV_FALLBACK_MS); });
+        if (navLeft || document.visibilityState === "hidden") return;
+      }
+    }
+
+    // 2) 이동이 막혔거나 Pi Browser 밖이면: Pi 브리지(시스템 브라우저) → 새 탭 → 주소 복사 폴백
+    if (await openViaBridgeOrTab(url, "Coin Signal Radar를 브라우저에서 열었어요.")) return;
+    showCopyFallback(url);
+  }
+
+  async function openShorts(e, okNote) {
+    if (e) e.preventDefault();
+    setNote("", "");
+    var link = e && e.currentTarget ? e.currentTarget : null;
+    var url = link ? (link.getAttribute("href") || "") : "";
+    if (!url) return;
+    if (await openViaBridgeOrTab(url, okNote)) return;
+    showCopyFallback(url);
+  }
+
+  function copyText(text) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(ok) { if (!done) { done = true; resolve(ok); } }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { finish(true); }, function () { finish(false); });
+          setTimeout(function () { finish(false); }, 800);
+          return;
+        }
+      } catch (e) {}
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        finish(!!ok);
+      } catch (e) { finish(false); }
+    });
+  }
+
+  document.addEventListener("click", function (e) {
+    var target = e.target;
+    var btn = target && target.closest ? target.closest("[data-radar-copy]") : null;
+    if (!btn) return;
+    e.preventDefault();
+    var text = btn.getAttribute("data-radar-copy") || "";
+    var label = btn.textContent;
+    copyText(text).then(function (copied) {
+      btn.textContent = copied ? "복사됐어요!" : "길게 눌러 복사";
+      if (copied) {
+        setNote("주소를 복사했어요. 브라우저 주소창에 붙여넣어 열어 주세요.", "ok");
+      } else {
+        setNote("복사가 안 되면 주소를 길게 눌러 직접 복사해 주세요.", "warn");
+      }
+      setTimeout(function () { btn.textContent = label; }, 1800);
+    });
+  });
+
+  appLink.addEventListener("click", openRadarApp);
+  if (krLink) krLink.addEventListener("click", function (e) { openShorts(e, "한국어 20초 소개 영상을 기본 브라우저에서 열었어요."); });
+  if (enLink) enLink.addEventListener("click", function (e) { openShorts(e, "영어 20초 소개 영상을 기본 브라우저에서 열었어요."); });
 })();
 </script>
 </body>
